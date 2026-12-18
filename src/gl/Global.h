@@ -3,7 +3,11 @@
 
 #include <QOpenGLFunctions_4_0_Core>
 #include <QOpenGLContext>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <QtOpenGLWidgets/QtOpenGLWidgets>
+#else
+#include <QOpenGLWidget>
+#endif
 
 namespace gl {
 
