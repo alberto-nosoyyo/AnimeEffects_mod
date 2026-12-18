@@ -35,14 +35,19 @@ jobs:
       - name: Build AnimeEffects
         shell: powershell
         run: |
+          $ErrorActionPreference = 'Stop'
           Set-Location src
           qmake -spec win32-g++ CONFIG+=release CONFIG+=qml_release AnimeEffects.pro
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           mingw32-make -j8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force AnimeEffects-Windows-x86
           windeployqt --dir AnimeEffects-Windows-x86 AnimeEffects.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -Path "..\data" -Destination ".\AnimeEffects-Windows-x86\" -Recurse -Force
           Copy-Item ".\AnimeEffects.exe" ".\AnimeEffects-Windows-x86\"
           tar.exe -a -c -f AnimeEffects-Windows-x86.zip .\AnimeEffects-Windows-x86
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows x86 artifact
         uses: actions/upload-artifact@v4

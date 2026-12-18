@@ -1,8 +1,14 @@
 #ifndef UTIL_TEXTUTIL_H
 #define UTIL_TEXTUTIL_H
 
+#include <QtGlobal>
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <QtCore5Compat/QTextCodec>
 #include <QtCore5Compat/QTextDecoder>
+#else
+#include <QTextCodec>
+#endif
 #include <QStringList>
 
 namespace util {
