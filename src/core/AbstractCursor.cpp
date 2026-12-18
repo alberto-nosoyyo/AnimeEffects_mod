@@ -147,6 +147,11 @@ bool AbstractCursor::setMouseDoubleClick(QMouseEvent* aEvent, const CameraInfo& 
 bool AbstractCursor::setTabletEvent(QTabletEvent* aEvent, const CameraInfo& aCameraInfo) {
     auto type = aEvent->type();
     auto pressure = aEvent->pressure();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    const QPoint tabletPos = aEvent->position().toPoint();
+#else
+    const QPoint tabletPos = aEvent->pos();
+#endif
     bool shouldUpdate = false;
 
     if (!initializedTimer){
@@ -167,16 +172,16 @@ bool AbstractCursor::setTabletEvent(QTabletEvent* aEvent, const CameraInfo& aCam
         else{
             shouldDoubleClick = true;
         }
-        shouldUpdate = setMousePressImpl(aEvent->button(), aEvent->position().toPoint(), aCameraInfo);
+        shouldUpdate = setMousePressImpl(aEvent->button(), tabletPos, aCameraInfo);
         mIsPressedTablet = true;
         mPressure = pressure;
     } else if (type == QEvent::TabletMove) {
-        shouldUpdate = setMouseMoveImpl(aEvent->button(), aEvent->position().toPoint(), aCameraInfo);
+        shouldUpdate = setMouseMoveImpl(aEvent->button(), tabletPos, aCameraInfo);
         if (mIsPressedTablet) {
             mPressure = 0.5f * mPressure + 0.5f * pressure;
         }
     } else if (type == QEvent::TabletRelease) {
-        shouldUpdate = setMouseReleaseImpl(aEvent->button(), aEvent->position().toPoint(), aCameraInfo);
+        shouldUpdate = setMouseReleaseImpl(aEvent->button(), tabletPos, aCameraInfo);
         mIsPressedTablet = false;
         mPressure = 1.0f;
     }

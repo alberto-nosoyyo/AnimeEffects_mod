@@ -81,6 +81,25 @@ void TimeLineWidget::setFrame(core::Frame aFrame) {
 
 core::Frame TimeLineWidget::currentFrame() const { return mInner->currentFrame(); }
 
+void TimeLineWidget::stepFrame(bool aForward) {
+    const int maxFrame = mInner->maxFrame();
+    core::Frame frame = currentFrame();
+    if (aForward) {
+        if (frame.getDecimal() >= maxFrame) {
+            frame.set(0);
+        } else {
+            frame.add(1);
+        }
+    } else {
+        if (frame.getDecimal() <= 0.0f) {
+            frame.set(maxFrame);
+        } else {
+            frame.add(-1);
+        }
+    }
+    setFrame(frame);
+}
+
 int TimeLineWidget::getFps() const { return mProject ? mProject->attribute().fps() : 60; }
 
 double TimeLineWidget::getOneFrameTime() const { return 1000.0 / getFps(); }
@@ -229,7 +248,11 @@ void TimeLineWidget::wheelEvent(QWheelEvent* aEvent) {
     }
 
     // Zoom to mouse: keep the frame under the cursor at the same screen position after zoom
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     const int mouseViewportX = aEvent->position().toPoint().x();
+#else
+    const int mouseViewportX = aEvent->pos().x();
+#endif
     const int mouseContentX = mouseViewportX - viewTrans.x();
     
     int frameBefore = 0;

@@ -1,7 +1,7 @@
 #ifndef GUI_MAINDISPLAYWIDGET_H
 #define GUI_MAINDISPLAYWIDGET_H
 
-#include <QtOpenGLWidgets/QOpenGLWidget>
+#include <QOpenGLWidget>
 #include <QOpenGLFramebufferObject>
 #include <QScopedPointer>
 #include <QTabBar>

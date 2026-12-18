@@ -35,6 +35,22 @@ namespace {
 static const int kTopItemSize = 22;
 static const int kItemSize = ctrl::TimeLineRow::kHeight;
 static const int kItemSizeInc = ctrl::TimeLineRow::kIncrease;
+
+QPoint dropEventPosition(const QDropEvent& aEvent) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    return aEvent.position().toPoint();
+#else
+    return aEvent.pos();
+#endif
+}
+
+Qt::MouseButtons dropEventButtons(const QDropEvent& aEvent) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    return aEvent.buttons();
+#else
+    return aEvent.mouseButtons();
+#endif
+}
 } // namespace
 
 namespace gui {
@@ -1348,14 +1364,14 @@ void ObjectTreeWidget::showEvent(QShowEvent* aEvent) {
 }
 
 void ObjectTreeWidget::dragMoveEvent(QDragMoveEvent* aEvent) {
-    QPoint cheatPos = aEvent->position().toPoint();
+    QPoint cheatPos = dropEventPosition(*aEvent);
     mDragIndex = cheatDragDropPos(cheatPos);
 
     QDragMoveEvent dummyEvent(
         cheatPos,
         aEvent->dropAction(),
         aEvent->mimeData(),
-        aEvent->buttons(),
+        dropEventButtons(*aEvent),
         aEvent->modifiers(),
         aEvent->type()
     );
@@ -1373,19 +1389,19 @@ void ObjectTreeWidget::dragMoveEvent(QDragMoveEvent* aEvent) {
 
 void ObjectTreeWidget::dropEvent(QDropEvent* aEvent) {
     mDragIndex = QModelIndex();
-    QPoint cheatPos = aEvent->position().toPoint();
+    QPoint cheatPos = dropEventPosition(*aEvent);
     cheatDragDropPos(cheatPos);
     QDropEvent dummyEvent(
         cheatPos,
         aEvent->dropAction(),
         aEvent->mimeData(),
-        aEvent->buttons(),
+        dropEventButtons(*aEvent),
         aEvent->modifiers(),
         aEvent->type()
     );
-    QModelIndex cursorIndex = this->indexAt(aEvent->position().toPoint());
+    QModelIndex cursorIndex = this->indexAt(dropEventPosition(*aEvent));
 
-    if (this->visualRect(cursorIndex).contains(aEvent->position().toPoint())) {
+    if (this->visualRect(cursorIndex).contains(dropEventPosition(*aEvent))) {
         mRemovedPositions.clear();
         mInsertedPositions.clear();
 

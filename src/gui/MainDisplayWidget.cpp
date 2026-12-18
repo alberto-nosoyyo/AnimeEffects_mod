@@ -410,8 +410,13 @@ void MainDisplayWidget::mouseReleaseEvent(QMouseEvent* aEvent) {
 }
 
 void MainDisplayWidget::wheelEvent(QWheelEvent* aEvent) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    const QPointF wheelPosition = aEvent->position();
+#else
+    const QPointF wheelPosition = aEvent->posF();
+#endif
     if (mCanvasMover.updateByWheel(
-            QVector2D(aEvent->position()), aEvent->angleDelta().y(), mViaPoint.mouseSetting().invertMainViewScaling
+            QVector2D(wheelPosition), aEvent->angleDelta().y(), mViaPoint.mouseSetting().invertMainViewScaling
         )) {
         updateRender();
     }

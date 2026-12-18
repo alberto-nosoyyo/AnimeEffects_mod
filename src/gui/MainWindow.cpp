@@ -1619,10 +1619,7 @@ void MainWindow::onExportVideoTriggered(const ctrl::VideoFormat& aFormat) {
     }
 }
 void MainWindow::onMoveFrameTriggered(bool moveRight) {
-    int frameDest = moveRight? 1: -1;
-    core::Frame dest = mTarget->currentFrame();
-    dest.add(frameDest);
-    mTarget->timeLineWidget().setFrame(dest);
+    mTarget->timeLineWidget().stepFrame(moveRight);
 }
 
 } // namespace gui

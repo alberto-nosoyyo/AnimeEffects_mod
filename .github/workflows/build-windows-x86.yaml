@@ -1,0 +1,52 @@
+name: Windows x86
+
+on:
+  push:
+    branches:
+      - AniFx
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  buildWin32:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Install Qt 5.15.2 and MinGW
+        uses: jurplel/install-qt-action@v4
+        with:
+          aqtversion: "==3.3.*"
+          version: "5.15.2"
+          host: windows
+          target: desktop
+          arch: win32_mingw81
+          modules: qtmultimedia qtimageformats
+          tools: tools_mingw,qt.tools.win32_mingw810
+
+      - name: Add Qt and MinGW to PATH
+        shell: powershell
+        run: |
+          echo $env:Qt5_Dir\bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          echo $env:IQTA_TOOLS\mingw810_32\bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build AnimeEffects
+        shell: powershell
+        run: |
+          Set-Location src
+          qmake -spec win32-g++ CONFIG+=release CONFIG+=qml_release AnimeEffects.pro
+          mingw32-make -j8
+          New-Item -ItemType Directory -Force AnimeEffects-Windows-x86
+          windeployqt --dir AnimeEffects-Windows-x86 AnimeEffects.exe
+          Copy-Item -Path "..\data" -Destination ".\AnimeEffects-Windows-x86\" -Recurse -Force
+          Copy-Item ".\AnimeEffects.exe" ".\AnimeEffects-Windows-x86\"
+          tar.exe -a -c -f AnimeEffects-Windows-x86.zip .\AnimeEffects-Windows-x86
+
+      - name: Upload Windows x86 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimeEffects-Windows-x86
+          path: src/AnimeEffects-Windows-x86.zip
